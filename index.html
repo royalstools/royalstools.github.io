@@ -36,6 +36,15 @@
   header { text-align: center; margin-bottom: 32px; }
   h1 { margin: 0 0 4px; font-size: 2rem; letter-spacing: -0.02em; }
   header p { margin: 0; color: var(--muted); }
+  h2 {
+    margin: 32px 0 12px;
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  section:first-of-type h2 { margin-top: 0; }
   .grid { display: grid; gap: 12px; }
   .card {
     display: block;
@@ -54,6 +63,7 @@
   }
   .card strong { display: block; color: var(--accent); }
   .card span { color: var(--muted); font-size: .9rem; }
+  .status { color: var(--muted); font-size: .9rem; text-align: center; }
 </style>
 </head>
 <body>
@@ -62,45 +72,129 @@
       <h1>Royals Tools</h1>
       <p>Claude-prompted applets.</p>
     </header>
-    <main class="grid">
-      <a class="card" target="_blank"
-href="https://royalstools.github.io/applets/mastermind.html">
-        <strong>GPQ Mastermind Calculator</strong>
-        <span>Work out the solution for GPQ Mastermind.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/scheduler.html">
-        <strong>Scheduler</strong>
-        <span>A minimalist dark 24-hour scheduler.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/scaleplayer.html">
-        <strong>Scale Player</strong>
-        <span>Play notes from ragas and world scales, with a drone.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/breathing.html">
-        <strong>Breathing</strong>
-        <span>Guided breathing with a glowing orb.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/post-it-notes.html">
-        <strong>Notes</strong>
-        <span>A minimalist dark post-it note bulletin.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/vr.html">
-        <strong>VR</strong>
-        <span>View VR again.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/checklist.html">
-        <strong>Checklist</strong>
-        <span>To-do app which tracks time.</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/chord-ear-live.html">
-        <strong>Chord Detector</strong>
-        <span>What chord are you playing?</span>
-      </a>
-      <a class="card" target="_blank" href="https://royalstools.github.io/fjord-fuzz-guitar.html">
-        <strong>Fjord Fuzz Guitar</strong>
-        <span>Guitar Hero for real guitar.</span>
-      </a>
+    <main>
+      <section>
+        <h2>Tools</h2>
+        <div class="grid" id="tools"><p class="status">Loading…</p></div>
+      </section>
+      <section>
+        <h2>Applets</h2>
+        <div class="grid" id="applets"><p class="status">Loading…</p></div>
+      </section>
     </main>
   </div>
+
+<script>
+/* ---- Settings ---- */
+const OWNER  = "royalstools";
+const REPO   = "royalstools.github.io";
+const BRANCH = "main";                       // change if your Pages branch differs
+const BASE   = "https://royalstools.github.io/";
+const SECTIONS = [
+  { dir: "",        el: "tools"   },         // top-level pages
+  { dir: "applets", el: "applets" },         // applets folder
+];
+const EXCLUDE = new Set(["index.html", "404.html"]);
+const CACHE_MINUTES = 10;                    // GitHub allows 60 unauthenticated API calls/hour
+
+/* Optional: hand-written names/blurbs. Anything not listed here uses the
+   page's own <title> and <meta name="description">, then the file name. */
+const OVERRIDES = {
+  "applets/mastermind.html": ["GPQ Mastermind Calculator", "Work out the solution for GPQ Mastermind."],
+  "scheduler.html":          ["Scheduler", "A minimalist dark 24-hour scheduler."],
+  "scaleplayer.html":        ["Scale Player", "Play notes from ragas and world scales, with a drone."],
+  "breathing.html":          ["Breathing", "Guided breathing with a glowing orb."],
+  "post-it-notes.html":      ["Notes", "A minimalist dark post-it note bulletin."],
+  "vr.html":                 ["VR", "View VR again."],
+  "checklist.html":          ["Checklist", "To-do app which tracks time."],
+  "chord-ear-live.html":     ["Chord Detector", "What chord are you playing?"],
+  "fjord-fuzz-guitar.html":  ["Fjord Fuzz Guitar", "Guitar Hero for real guitar."],
+};
+
+/* ---- Helpers ---- */
+const prettify = name => name.replace(/\.html?$/i, "")
+  .split(/[-_]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+function cacheGet(key) {
+  try {
+    const hit = JSON.parse(localStorage.getItem(key));
+    if (hit && Date.now() - hit.t < CACHE_MINUTES * 60000) return hit.v;
+  } catch (e) {}
+  return null;
+}
+function cacheSet(key, v) {
+  try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+}
+
+async function listDir(dir) {
+  const key = `rt-dir:${dir}`;
+  const cached = cacheGet(key);
+  if (cached) return cached;
+  const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${dir}?ref=${BRANCH}`;
+  const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const files = (await res.json())
+    .filter(f => f.type === "file" && /\.html?$/i.test(f.name) && !EXCLUDE.has(f.name))
+    .map(f => f.path)
+    .sort((a, b) => a.localeCompare(b));
+  cacheSet(key, files);
+  return files;
+}
+
+async function pageMeta(path) {
+  const key = `rt-meta:${path}`;
+  const cached = cacheGet(key);
+  if (cached) return cached;
+  const res = await fetch(BASE + path);
+  if (!res.ok) throw new Error(res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  const meta = {
+    title: doc.querySelector("title")?.textContent.trim() || "",
+    desc:  doc.querySelector('meta[name="description"]')?.content.trim() || "",
+  };
+  cacheSet(key, meta);
+  return meta;
+}
+
+function makeCard(path) {
+  const a = document.createElement("a");
+  a.className = "card";
+  a.target = "_blank";
+  a.href = BASE + path;
+  const strong = document.createElement("strong");
+  const span = document.createElement("span");
+  const [oTitle, oDesc] = OVERRIDES[path] || [];
+  strong.textContent = oTitle || prettify(path.split("/").pop());
+  span.textContent = oDesc || "";
+  a.append(strong, span);
+
+  if (!oTitle || !oDesc) {
+    pageMeta(path).then(m => {
+      if (!oTitle && m.title) strong.textContent = m.title;
+      if (!oDesc && m.desc) span.textContent = m.desc;
+    }).catch(() => {});
+  }
+  return a;
+}
+
+function fallbackPaths(dir) {
+  return Object.keys(OVERRIDES).filter(p =>
+    dir ? p.startsWith(dir + "/") : !p.includes("/"));
+}
+
+async function renderSection({ dir, el }) {
+  const box = document.getElementById(el);
+  let paths;
+  try {
+    paths = await listDir(dir);
+  } catch (e) {
+    paths = fallbackPaths(dir);   // API down or rate-limited: show the known list
+  }
+  box.replaceChildren(...paths.map(makeCard));
+  if (!paths.length) box.innerHTML = '<p class="status">Nothing here yet.</p>';
+}
+
+SECTIONS.forEach(renderSection);
+</script>
 </body>
 </html>
