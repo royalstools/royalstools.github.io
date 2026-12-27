@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoCal transit 2027</title>
+<meta name="claude:search" content="An interactive guide to four Southern California transit openings in spring 2027: the LAX People Mover, OC Streetcar, sbX Purple Line and the Pier to Pier coastal ferry. Readers flip a schematic map between today's network and spring 2027, watch live countdowns, and see each new line as a metro-style strip map with its connections. Styled like a bold transit diagram with colored line bands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#f1f2f4);--mute:light-dark(#555b63,#a4abb5);--rule:light-dark(#e4e6e9,#262c35);--land:light-dark(#f2f1ec,#181d25);--hill:light-dark(#e6e4dc,#20262f);--sea:light-dark(#cde7f6,#0b2a3c);--gray:light-dark(#a7acb3,#4c535d);
+--apm:#0a5cff;--oc:#e6261f;--sbx:#7a3ff2;--fer:#00899e;--amb:#ffb400;
+--apm-t:light-dark(#0a5cff,#6f9bff);--oc-t:light-dark(#d01f18,#ff6b61);--sbx-t:light-dark(#6a2fe6,#ac87ff);--fer-t:light-dark(#007a8c,#36c8dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-bottom:20px}
+.hero .wrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"h m" "t m";column-gap:48px;row-gap:0}.hero h1{grid-area:h;align-self:end}.hero .intro{grid-area:t}.hero .mapbox{grid-area:m;align-self:center}}
+.hero h1{font-size:clamp(34px,6.4vw,54px);letter-spacing:-.015em}
+.lede{font-size:clamp(17px,2vw,19px);margin:16px 0 0;max-width:34em}
+.intro .lede{margin-top:4px}@media(min-width:960px){.intro .lede{margin-top:18px}}
+.lines{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.lines li{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:6px 12px 6px 8px;border-radius:99px;background:var(--land)}
+.lines i{width:22px;height:8px;border-radius:4px;background:var(--c)}
+.seg{display:inline-flex;background:var(--land);border-radius:99px;padding:4px;margin:0 0 12px}
+.seg button{font:700 16px Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.hub:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.mapbox{position:relative}
+.map{display:block;width:100%;height:auto;border-radius:18px;overflow:hidden}
+.map .hill{fill:var(--hill)}.map .sea{fill:var(--sea)}.map .isl{fill:var(--land);stroke:var(--gray);stroke-width:2}
+.map .base path{fill:none;stroke:var(--gray);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.map .cat path{fill:none;stroke:var(--gray);stroke-width:4;stroke-dasharray:2 12;stroke-linecap:round}
+.map .new path{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;transition:opacity .5s}
+.map .new .l{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.3,.7,.2,1) both;animation-delay:var(--d,0s)}
+.map .new .dot{stroke-dasharray:3 20;animation:fade 1.4s ease-out both;animation-delay:var(--d,0s)}
+.map .new .later{stroke-width:7;opacity:.45}
+.map .bl{stroke:var(--ink);stroke-width:5;stroke-dasharray:14 10;fill:none;opacity:.55}
+.map .pt{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+.map .hub{cursor:pointer;transition:opacity .5s}
+.map .hub .core{fill:var(--bg);stroke:var(--ink);stroke-width:7}
+.map .hub .ring{fill:none;stroke:var(--c);stroke-width:6;transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite;animation-delay:var(--d,0s)}
+.map .hub .hit{fill:transparent}
+.map text{font:700 var(--fs,20px) Figtree,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:.3em;stroke-linejoin:round}
+.map text.sm{font-weight:600;fill:var(--mute);font-size:calc(var(--fs,20px)*.85)}
+.map text.hb{font-weight:800}
+.map.now .new,.map.now .hub .ring{opacity:.08}
+.map.now .hub .core{stroke:var(--gray)}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{0%{transform:scale(.7);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.cap{font-size:14px;color:var(--mute);margin:10px 2px 0}
+.state{font-size:16px;font-weight:600;margin:12px 2px 0}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <h1>Spring 2027 turns four stations into junctions</h1>
+  <div class="mapbox">
+   <div class="seg" role="group" aria-label="Map view">
+    <button id="t-now" aria-pressed="false">Today</button>
+    <button id="t-27" aria-pressed="true">Spring 2027</button>
+   </div>
+   <svg id="map" class="map" viewBox="0 0 1000 780" role="img" aria-label="Schematic map of Southern California with the four new lines and their hubs">
+    <rect width="1000" height="780" fill="var(--land)"/>
+    <path class="hill" d="M0,0H372C352,48 316,96 250,118C180,128 90,120 0,108Z"/>
+    <path class="hill" d="M392,0H1000V44C930,62 850,50 760,56C660,62 560,50 470,38C430,30 404,18 392,0Z"/>
+    <path class="sea" d="M0,132C40,142 110,150 200,152C228,154 244,162 254,170C268,182 280,190 288,198C300,212 306,236 312,266C318,292 326,306 328,318C322,340 310,362 310,384C312,402 330,416 352,424C374,430 390,418 402,410C430,398 452,392 478,392C502,392 524,396 540,404C566,428 590,462 612,478C640,498 662,512 684,524C716,542 744,558 770,580C792,602 810,632 830,646C860,664 900,686 940,710C962,724 984,738 1000,746V780H0Z"/>
+    <path class="isl" d="M182,628C204,616 244,632 282,660C322,690 362,718 394,750C402,762 386,770 370,763C332,746 300,726 270,706C240,690 206,668 186,650C175,641 173,633 182,628Z"/>
+    <g class="base">
+     <path d="M436,130C446,200 446,300 471,392"/>
+     <path d="M321,225L536,247"/>
+     <path d="M321,225L368,154"/>
+     <path d="M436,130L586,113L686,104L786,112L924,85L1000,82"/>
+     <path d="M436,130C560,150 680,128 786,121C860,118 930,150 1000,178"/>
+     <path d="M436,130L560,250L690,350L707,390L800,470L866,526"/>
+    </g>
+    <g class="cat">
+     <path d="M471,392C455,520 410,650 374,744"/>
+     <path d="M402,410C392,540 380,650 372,744"/>
+    </g>
+    <path class="bl" d="M924,85L992,8"/>
+    <g class="new" id="lines">
+     <path class="l" pathLength="1" stroke="var(--apm)" style="--d:.2s" d="M292,227L348,222"/>
+     <path class="l" pathLength="1" stroke="var(--oc)" style="--d:.55s" d="M707,390C694,392 678,386 664,381"/>
+     <path class="l" pathLength="1" stroke="var(--oc)" style="--d:1.1s;stroke-width:6;stroke-dasharray:none" d="M664,381L664,338"/>
+     <path class="l" pathLength="1" stroke="var(--sbx)" style="--d:.9s" d="M786,121L857,117L893,123L908,102L924,85L944,77"/>
+     <path class="dot" stroke="var(--fer)" style="--d:1.3s" d="M471,392C452,404 428,412 402,412C376,440 330,442 304,410C294,380 304,342 318,312C306,280 300,240 289,203"/>
+     <path class="dot later" stroke="var(--fer)" style="--d:1.8s" d="M289,203C276,186 260,176 246,172C200,160 120,156 52,148"/>
+    </g>
+    <g>
+     <circle class="pt" cx="436" cy="130" r="9"/>
+     <circle class="pt" cx="289" cy="203" r="9"/>
+     <circle class="pt" cx="318" cy="312" r="9"/>
+     <circle class="pt" cx="402" cy="412" r="9"/>
+     <circle class="pt" cx="664" cy="381" r="9"/>
+     <circle class="pt" cx="664" cy="338" r="9"/>
+     <circle class="pt" cx="786" cy="121" r="9"/>
+     <circle class="pt" cx="893" cy="123" r="9"/>
+     <circle class="pt" cx="372" cy="748" r="9"/>
+    </g>
+    <g class="hub" data-go="lax" tabindex="0" role="button" aria-label="LAX Transit Center: jump to the People Mover" style="--c:var(--apm)">
+     <circle class="ring" cx="321" cy="225" r="20"/><circle class="core" cx="321" cy="225" r="15"/><circle class="hit" cx="321" cy="225" r="52"/></g>
+    <g class="hub" data-go="oc" tabindex="0" role="button" aria-label="Santa Ana Regional Transportation Center: jump to OC Streetcar" style="--c:var(--oc);--d:.6s">
+     <circle class="ring" cx="707" cy="390" r="20"/><circle class="core" cx="707" cy="390" r="15"/><circle class="hit" cx="707" cy="390" r="52"/></g>
+    <g class="hub" data-go="ie" tabindex="0" role="button" aria-label="Cucamonga Station: jump to sbX Purple Line" style="--c:var(--sbx);--d:1.2s">
+     <circle class="ring" cx="924" cy="85" r="20"/><circle class="core" cx="924" cy="85" r="15"/><circle class="hit" cx="924" cy="85" r="52"/></g>
+    <g class="hub" data-go="coast" tabindex="0" role="button" aria-label="Long Beach: jump to the ferry" style="--c:var(--fer);--d:1.8s">
+     <circle class="ring" cx="471" cy="392" r="20"/><circle class="core" cx="471" cy="392" r="15"/><circle class="hit" cx="471" cy="392" r="52"/></g>
+    <g>
+     <text x="436" y="102" text-anchor="middle">Downtown LA</text>
+     <text class="hb" x="296" y="262" text-anchor="end">LAX</text>
+     <text x="270" y="210" text-anchor="end" class="sm">Marina del Rey</text>
+     <text x="300" y="322" text-anchor="end" class="sm">Redondo Beach</text>
+     <text x="392" y="476" text-anchor="middle" class="sm">San Pedro</text>
+     <text class="hb" x="492" y="436">Long Beach</text>
+     <text x="392" y="740" class="sm">Catalina</text>
+     <text class="hb" x="726" y="428">Santa Ana</text>
+     <text x="646" y="380" text-anchor="end" class="sm">Harbor Blvd</text>
+     <text x="646" y="334" text-anchor="end" class="sm">Disneyland</text>
+     <text x="786" y="166" text-anchor="middle" class="sm">Pomona</text>
+     <text x="893" y="168" text-anchor="middle" class="sm">ONT</text>
+     <text class="hb" x="900" y="68" text-anchor="end">Rancho Cucamonga</text>
+     <text x="996" y="30" text-anchor="end" class="sm">Vegas</text>
+     <text x="22" y="122" class="sm">Malibu</text>
+    </g>
+   </svg>
+   <p class="state" id="s-27">Spring 2027: four new links, each tied into a hub that already has trains.</p>
+   <p class="state" id="s-now" hidden>Today: shuttle buses loop LAX, no rail on Santa Ana's streets, local buses to ONT, and no way to commute by sea.</p>
+   <p class="cap">Schematic, not to scale. Gray lines run today; the dotted gray lines are Catalina Express; the dashed line is Brightline West. Tap a hub to jump to it.</p>
+  </div>
+  <div class="intro">
+   <p class="lede">Between March and May, an airport train, a streetcar, a rapid bus to ONT and a coastal ferry open across LA, Orange County and the Inland Empire. Each one plugs into a hub that already has trains, so a single trip suddenly reaches much farther.</p>
+   <ul class="lines">
+    <li style="--c:var(--apm)"><i></i>LAX People Mover</li>
+    <li style="--c:var(--oc)"><i></i>OC Streetcar</li>
+    <li style="--c:var(--sbx)"><i></i>sbX Purple Line</li>
+    <li style="--c:var(--fer)"><i></i>Pier to Pier ferry</li>
+   </ul>
+  </div>
+ </div>
+</header>
+
+<style>
+nav.jump{border-block:1px solid var(--rule);padding-block:10px}
+nav.jump .wrap{display:flex;gap:8px}
+nav.jump a{flex:none;text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center;gap:8px}
+nav.jump a:hover{background:var(--land)}
+nav.jump i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink))}
+</style>
+<nav class="band jump scroll" aria-label="Sections" style="padding-block:8px">
+ <div class="wrap">
+  <a href="#count"><i></i>Countdown</a>
+  <a href="#lax" style="--c:var(--apm)"><i></i>LAX</a>
+  <a href="#oc" style="--c:var(--oc)"><i></i>OC Streetcar</a>
+  <a href="#ie" style="--c:var(--sbx)"><i></i>Purple Line</a>
+  <a href="#coast" style="--c:var(--fer)"><i></i>Ferry</a>
+  <a href="#lb" style="--c:var(--fer)"><i></i>Long Beach</a>
+  <a href="#next"><i></i>What's next</a>
+ </div>
+</nav>
+
+<style>
+.count h2{font-size:clamp(30px,4.6vw,44px);margin-bottom:6px}
+.count .sub{color:var(--mute);margin:0 0 26px}
+.race{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end}
+.row .nm{font-weight:800;font-size:18px}
+.row .dt{color:var(--mute);font-weight:600;font-size:15px;margin-left:8px}
+.row .dd{font-weight:800;font-size:clamp(26px,4vw,34px);line-height:1;text-align:right;color:var(--c-t)}
+.row .dd small{font-size:14px;color:var(--mute);font-weight:600;margin-left:4px}
+.track{grid-column:1/-1;height:14px;border-radius:7px;background:var(--land);overflow:hidden}
+.track span{display:block;height:100%;width:0;border-radius:7px;background:var(--c);transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+.axis{white-space:nowrap;display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-weight:600;margin-top:-6px}
+</style>
+<section class="band count" id="count">
+ <div class="wrap">
+  <h2>Four openings in one spring</h2>
+  <p class="sub">Bars show the wait from today. Month-only targets count to the 1st, so read them as "at least".</p>
+  <div class="race">
+   <div class="row" style="--c:var(--apm);--c-t:var(--apm-t)"><div><span class="nm">LAX People Mover</span><span class="dt">Mar 8, 2027</span></div><div class="dd"><span data-d="apm"></span><small>days</small></div><div class="track"><span data-b="apm"></span></div></div>
+   <div class="row" style="--c:var(--oc);--c-t:var(--oc-t)"><div><span class="nm">OC Streetcar</span><span class="dt">March 2027</span></div><div class="dd"><span data-d="oc"></span><small>days</small></div><div class="track"><span data-b="oc"></span></div></div>
+   <div class="row" style="--c:var(--sbx);--c-t:var(--sbx-t)"><div><span class="nm">sbX Purple Line</span><span class="dt">May 3, 2027</span></div><div class="dd"><span data-d="ie"></span><small>days</small></div><div class="track"><span data-b="ie"></span></div></div>
+   <div class="row" style="--c:var(--fer);--c-t:var(--fer-t)"><div><span class="nm">Pier to Pier ferry</span><span class="dt">May 2027</span></div><div class="dd"><span data-d="coast"></span><small>days</small></div><div class="track"><span data-b="coast"></span></div></div>
+   <div class="axis"><span>Today</span><span>Mar 1</span><span>Apr 1</span><span>May 1</span><span>Jun 1</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.bh{background:var(--c);color:#fff}
+.bh .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.bh .k{font-weight:700;font-size:16px;opacity:.92;margin:0 0 8px}
+.bh h2{font-size:clamp(34px,6vw,52px)}
+.bh .tag{font-size:clamp(18px,2.4vw,22px);font-weight:600;margin:10px 0 0;max-width:30em}
+.bh .cd{text-align:right;line-height:1}
+.bh .cd b{display:block;font-size:clamp(46px,9vw,88px);font-weight:800;letter-spacing:-.02em}
+.bh .cd span{font-weight:700;font-size:15px}
+.bb .wrap{display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.bb .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px}}
+.bb h3{font-size:15px;font-weight:700;color:var(--mute);margin:0 0 14px}
+ol.strip{list-style:none;margin:0;padding:0}
+ol.strip li{position:relative;padding:0 0 22px 40px}
+ol.strip li::before{content:"";position:absolute;left:10px;top:12px;bottom:-12px;width:9px;background:var(--c)}
+ol.strip li:last-child::before{display:none}
+ol.strip li.d::before{background:repeating-linear-gradient(var(--c) 0 7px,transparent 7px 14px)}
+ol.strip li::after{content:"";position:absolute;left:4px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--bg);border:5px solid var(--c)}
+ol.strip li.x::after{border-color:var(--ink);width:25px;height:25px;left:2px;top:1px}
+ol.strip li.f::after{border-style:dashed}
+ol.strip b{display:block;font-size:18px;font-weight:700;line-height:1.3}
+ol.strip span{display:block;color:var(--mute);font-size:15px}
+.p{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--land);margin:6px 6px 0 0;font-style:normal}
+.p::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--p,var(--ink))}
+.why{font-size:17px;margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin:0 0 26px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats div{border-top:4px solid var(--c);padding-top:10px}
+.stats b{display:block;font-size:clamp(28px,4.4vw,38px);font-weight:800;line-height:1;color:var(--c-t)}
+.stats span{display:block;font-size:14px;color:var(--mute);margin-top:6px;line-height:1.3}
+.to{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.to li{font-weight:700;font-size:16px;padding:9px 14px;border-radius:12px;border:2px solid var(--c)}
+.to li.f{border-style:dashed}
+.note{font-size:14px;color:var(--mute);margin:18px 0 0}
+</style>
+
+<section id="lax" style="--c:var(--apm);--c-t:var(--apm-t)">
+ <div class="band bh">
+  <div class="wrap">
+   <div><p class="k">Opens March 2027</p><h2>LAX People Mover</h2><p class="tag">Trains finally reach the terminals.</p></div>
+   <div class="cd"><b data-d="apm"></b><span>days to go</span></div>
+  </div>
+ </div>
+ <div class="band bb">
+  <div class="wrap">
+   <div>
+    <h3>The line, west to east</h3>
+    <ol class="strip">
+     <li class="x"><b>Terminals West</b><span>Three terminal stations, bridged to all nine terminals</span></li>
+     <li><b>Terminals Center</b></li>
+     <li><b>Terminals East</b></li>
+     <li class="x"><b>Intermodal Facility West</b><span>Parking, taxi and hotel shuttle hub</span></li>
+     <li class="x"><b>LAX/Metro Transit Center</b><i class="p" style="--p:#00a651">Metro C Line</i><i class="p" style="--p:#e470ab">Metro K Line</i><i class="p">Regional &amp; local buses</i></li>
+     <li class="x"><b>Rental Car Center</b><span>Every major rental company under one roof</span></li>
+    </ol>
+   </div>
+   <div>
+    <p class="why">An elevated, driverless train links the LAX Transit Center to every terminal, the rental car center and the parking and shuttle hub. No more shuttle bus crawling around the horseshoe.</p>
+    <div class="stats">
+     <div><b>2.25 mi</b><span>elevated guideway</span></div>
+     <div><b>6</b><span>stations</span></div>
+     <div><b>2 min</b><span>between trains at peak</span></div>
+     <div><b>Free</b><span>and running 24/7</span></div>
+    </div>
+    <h3>LAX Transit Center becomes a junction to</h3>
+    <ul class="to">
+     <li>All 9 terminals</li><li>Rental cars</li><li>Parking, taxis &amp; hotel shuttles</li><li>C &amp; K Lines</li><li>Regional buses</li><li class="f">Sepulveda rail, planned</li><li class="f">Lincoln BRT, planned</li>
+    </ul>
+    <p class="note">March 8, 2027 is the contractor's latest projection after years of delays, so treat it as a target.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="oc" style="--c:var(--oc);--c-t:var(--oc-t)">
+ <div class="band bh">
+  <div class="wrap">
+   <div><p class="k">Opens March 2027</p><h2>OC Streetcar</h2><p class="tag">Rail returns to Orange County's streets.</p></div>
+   <div class="cd"><b data-d="oc"></b><span>days, at least</span></div>
+  </div>
+ </div>
+ <div class="band bb">
+  <div class="wrap">
+   <div>
+    <h3>The line, east to west</h3>
+    <ol class="strip">
+     <li class="x"><b>Santa Ana Regional Transportation Center</b><i class="p" style="--p:#1f5fa8">Amtrak</i><i class="p" style="--p:#5a2d82">Metrolink</i><i class="p">OC Bus</i></li>
+     <li><b>Downtown Santa Ana</b><span>Civic Center, the arts district and the restaurant strip</span></li>
+     <li><b>Old Pacific Electric corridor</b><span>Streetcars run on the former Red Car right-of-way</span></li>
+     <li class="x"><b>Harbor Blvd transit hub, Garden Grove</b><i class="p">Bus hub</i><i class="p">Buses to Disneyland</i></li>
+    </ol>
+   </div>
+   <div>
+    <p class="why">From the county's busiest rail station, Siemens streetcars glide 4.15 miles through downtown Santa Ana to a new transit hub on Harbor Boulevard, where buses run straight up Harbor to Disneyland and the Anaheim Resort.</p>
+    <div class="stats">
+     <div><b>4.15 mi</b><span>of new track</span></div>
+     <div><b>16</b><span>stops</span></div>
+     <div><b>10–15</b><span>minutes between cars</span></div>
+     <div><b>200</b><span>riders per streetcar</span></div>
+    </div>
+    <h3>Santa Ana becomes a junction to</h3>
+    <ul class="to">
+     <li>Amtrak Pacific Surfliner</li><li>Metrolink</li><li>OC Bus</li><li>Downtown Santa Ana</li><li>Harbor Blvd bus hub</li><li>Disneyland</li>
+    </ul>
+    <p class="note">Planned hours: 6 a.m. to 11 p.m. Monday to Thursday, until 1 a.m. Friday and Saturday, 7 a.m. to 10 p.m. Sundays. Pay with Wave, cash or card.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="ie" style="--c:var(--sbx);--c-t:var(--sbx-t)">
+ <div class="band bh">
+  <div class="wrap">
+   <div><p class="k">Opens May 3, 2027</p><h2>sbX Purple Line</h2><p class="tag">A zero-emission rapid bus, straight to the airport.</p></div>
+   <div class="cd"><b data-d="ie"></b><span>days to go</span></div>
+  </div>
+ </div>
+ <div class="band bb">
+  <div class="wrap">
+   <div>
+    <h3>The line, north to west</h3>
+    <ol class="strip">
+     <li><b>Victoria Gardens</b></li>
+     <li class="x"><b>Cucamonga Station</b><i class="p" style="--p:#5a2d82">Metrolink San Bernardino Line</i><i class="p" style="--p:#ffb400">Brightline West, future</i></li>
+     <li><b>Ontario Mills</b></li>
+     <li class="x"><b>Ontario International Airport</b><i class="p">Flights</i></li>
+     <li><b>Downtown Ontario, Holt Blvd</b></li>
+     <li><b>Montclair</b></li>
+     <li class="x"><b>Pomona Transit Center</b><i class="p" style="--p:#5a2d82">Metrolink Riverside Line</i><i class="p">Silver Streak to DTLA</i></li>
+    </ol>
+   </div>
+   <div>
+    <p class="why">Cucamonga Station gets its first bus rapid transit line: 19 battery-electric miles through Ontario International Airport and downtown Ontario to Pomona. The same station is where Brightline West's high-speed trains to Las Vegas are planned to end.</p>
+    <div class="stats">
+     <div><b>19 mi</b><span>Cucamonga to Pomona</span></div>
+     <div><b>21</b><span>stations</span></div>
+     <div><b>10 min</b><span>weekday peak service</span></div>
+     <div><b>100%</b><span>zero-emission buses</span></div>
+    </div>
+    <h3>Cucamonga Station becomes a junction to</h3>
+    <ul class="to">
+     <li>Ontario Intl</li><li>San Bernardino</li><li>Los Angeles</li><li class="f">Las Vegas, future</li><li class="f">Victor Valley, future</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="coast" style="--c:var(--fer);--c-t:var(--fer-t)">
+ <div class="band bh">
+  <div class="wrap">
+   <div><p class="k">Launches May 2027</p><h2>Pier to Pier ferry</h2><p class="tag">A blue highway along the coast.</p></div>
+   <div class="cd"><b data-d="coast"></b><span>days, at least</span></div>
+  </div>
+ </div>
+ <div class="band bb">
+  <div class="wrap">
+   <div>
+    <h3>The route, south to north</h3>
+    <ol class="strip">
+     <li class="x"><b>Long Beach</b><span>Rainbow Harbor first; a Belmont Pier dock is in design</span></li>
+     <li class="x"><b>San Pedro</b><i class="p">Catalina Express</i></li>
+     <li><b>Redondo Beach</b></li>
+     <li class="d"><b>Marina del Rey</b></li>
+     <li class="f"><b>Venice, Santa Monica, Malibu</b><span>In the plan for later</span></li>
+    </ol>
+   </div>
+   <div>
+    <p class="why">Fast catamarans skip the 405 and PCH entirely, linking four harbors from day one. Harbor Breeze, a Long Beach operator, runs the boats, and the rollout is timed to be up and running before LA28.</p>
+    <div class="stats">
+     <div><b>4</b><span>ports at launch</span></div>
+     <div><b>26</b><span>knots cruising</span></div>
+     <div><b>7</b><span>coastal stops planned</span></div>
+     <div><b>Renewable</b><span>fuel, plus a hybrid boat</span></div>
+    </div>
+    <h3>The coast becomes a junction to</h3>
+    <ul class="to">
+     <li>San Pedro</li><li>Redondo Beach</li><li>Marina del Rey</li><li class="f">Santa Monica, later</li><li class="f">Malibu, later</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.lb{background:#063e4c;color:#fff}
+.lb h2{font-size:clamp(32px,5.6vw,50px);max-width:16em}
+.lb .lede{color:#d6eef2}
+.board{margin:30px 0 0;display:grid;grid-template-columns:minmax(0,1fr)}
+.dep{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.18)}
+.dep .m{font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px}
+.dep .m i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.dep .w{font-size:17px}
+.dep .s{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+.dep .s.n{background:var(--amb);color:#111}
+.dep .s.q{background:none;border:1.5px dashed rgba(255,255,255,.6)}
+@media(max-width:560px){.dep{grid-template-columns:minmax(0,1fr) auto}.dep .w{grid-column:1/-1;grid-row:2;color:#d6eef2;font-size:16px}}
+.lb .to li{border:2px solid #5fd6e6;color:#fff}
+.lb h3{font-size:15px;font-weight:700;color:#a9d9e1;margin:32px 0 12px}
+</style>
+<section class="band lb" id="lb">
+ <div class="wrap">
+  <h2>Long Beach becomes the coast's junction</h2>
+  <p class="lede">It already ends the A Line and anchors Long Beach Transit. Add the new ferries and one downtown waterfront ties rail, buses and four kinds of boats together.</p>
+  <div class="board" role="table" aria-label="Services from Long Beach">
+   <div class="dep" role="row"><span class="m" style="--c:#0072bc"><i></i>Metro A Line</span><span class="w">Downtown LA by rail</span><span class="s">Running</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#9fb3bb"><i></i>Long Beach Transit</span><span class="w">The citywide bus network</span><span class="s">Running</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#36c8dc"><i></i>LBT water taxis</span><span class="w">AquaBus and AquaLink harbor hops</span><span class="s">Running</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#f4f4f4"><i></i>Catalina Express</span><span class="w">Avalon, about an hour across</span><span class="s">Running</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#36c8dc"><i></i>Long Beach–San Pedro ferry</span><span class="w">Across the harbor to San Pedro</span><span class="s n">Coming</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#36c8dc"><i></i>Pier to Pier</span><span class="w">Redondo Beach, Marina del Rey, later Santa Monica</span><span class="s n">May 2027</span></div>
+   <div class="dep" role="row"><span class="m" style="--c:#b48be8"><i></i>Metrolink</span><span class="w">Regional rail terminus</span><span class="s q">Potential</span></div>
+  </div>
+  <h3>Long Beach becomes a junction to</h3>
+  <ul class="to"><li>San Pedro</li><li>Catalina</li><li>Santa Monica</li><li>Los Angeles</li></ul>
+ </div>
+</section>
+
+<style>
+.next h2{font-size:clamp(30px,4.6vw,44px);margin-bottom:26px}
+.next ol.strip li::before{background:repeating-linear-gradient(var(--ink) 0 7px,transparent 7px 14px)}
+.next ol.strip li::after{border-color:var(--ink)}
+.next ol.strip li.on::after{background:var(--amb)}
+.next ol.strip em{font-style:normal;font-weight:800;color:var(--mute);font-size:14px;display:block}
+.next .grid{display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.next .grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}}
+.big{font-size:clamp(22px,3vw,28px);font-weight:700;line-height:1.3;margin:0}
+</style>
+<section class="band next" id="next">
+ <div class="wrap">
+  <h2>And the network keeps growing</h2>
+  <div class="grid">
+   <ol class="strip">
+    <li class="on"><em>Jul 2028</em><b>LA28 Olympic and Paralympic Games</b><span>All four openings are meant to be broken in by then</span></li>
+    <li><em>Late 2029 target</em><b>Brightline West</b><span>218 miles of high-speed rail from Cucamonga Station to Las Vegas in about 2 hours, with stops in the Victor Valley</span></li>
+    <li><em>Planned</em><b>ONT Connector</b><span>A tunnel from Cucamonga Station straight to ONT's terminals</span></li>
+    <li><em>Planned</em><b>Sepulveda rail and Lincoln BRT</b><span>Both set to end at the LAX Transit Center</span></li>
+    <li><em>Potential</em><b>Metrolink to Long Beach</b><span>Would add a regional rail line to the waterfront</span></li>
+   </ol>
+   <p class="big">Ride it out: train into LAX, streetcar through Santa Ana, rapid bus to ONT, boat between harbors. By summer 2027, those trips no longer need a car at either end.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer h3{font-size:15px;color:var(--ink);margin:0 0 10px}
+footer ul{margin:0;padding-left:18px;columns:2 18em;column-gap:32px}
+footer li{margin:0 0 6px;break-inside:avoid}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <p style="margin:0 0 18px">Dates are the latest targets from agencies, operators and contractors as of Dec 26, 2026; none of them is guaranteed. Stop lists are simplified.</p>
+  <h3>Sources</h3>
+  <ul>
+   <li><a href="https://abc7.com/story/lax-contractor-trade-blame-people-mover-opening-delayed/20049029/">ABC7: People Mover projected for Mar 8, 2027</a></li>
+   <li><a href="https://laist.com/news/transportation/lax-people-mover-deadline">LAist: LAX People Mover status</a></li>
+   <li><a href="https://en.wikipedia.org/wiki/LAX_Automated_People_Mover">LAX Automated People Mover overview</a></li>
+   <li><a href="https://octa.net/ocstreetcar">OCTA: OC Streetcar</a></li>
+   <li><a href="https://en.wikipedia.org/wiki/OC_Streetcar">OC Streetcar overview</a></li>
+   <li><a href="https://omnitrans.org/wp-content/uploads/2026/06/Service-Plan-I-FY2027-1.pdf">Omnitrans FY2027 Service Plan</a></li>
+   <li><a href="https://la.streetsblog.org/2025/01/22/west-valley-connector-moves-closer-to-bringing-brt-to-inland-empire">Streetsblog LA: West Valley Connector</a></li>
+   <li><a href="https://www.transit.dot.gov/sites/fta.dot.gov/files/2021-05/CA-San-Bernardino-West-Valley-Connector-BRT-Project-Profile-AR22.pdf">FTA: West Valley Connector profile</a></li>
+   <li><a href="https://longbeach.gov/globalassets/city-manager/media-library/documents/memos-to-the-mayor-tabbed-file-list-folders/2026/november-5--2026---update-on-pier-to-pier-coastal-ferry-services">City of Long Beach: Pier to Pier update, Nov 2026</a></li>
+   <li><a href="https://brightlinewest.com/about-us/faq">Brightline West FAQ</a></li>
+   <li><a href="https://secretlosangeles.com/brightline-west-bullet-train-new-opening-date/">Secret LA: Brightline West timeline</a></li>
+   <li><a href="https://catalinaexpress.com/">Catalina Express</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+  const map = document.getElementById('map');
+  const fit = () => { const w = map.clientWidth || 1000; map.style.setProperty('--fs', Math.max(12, 14 * 1000 / w) + 'px'); };
+  const ro = new ResizeObserver(fit); ro.observe(map); fit();
+
+  const bNow = document.getElementById('t-now'), b27 = document.getElementById('t-27');
+  const sNow = document.getElementById('s-now'), s27 = document.getElementById('s-27');
+  const lines = document.getElementById('lines');
+  const set = now => {
+    map.classList.toggle('now', now);
+    bNow.setAttribute('aria-pressed', now); b27.setAttribute('aria-pressed', !now);
+    sNow.hidden = !now; s27.hidden = now;
+    if (!now) { for (const p of lines.querySelectorAll('path')) { p.style.animation = 'none'; void p.getBoundingClientRect(); p.style.animation = ''; } }
+  };
+  bNow.addEventListener('click', () => set(true));
+  b27.addEventListener('click', () => set(false));
+
+  for (const h of map.querySelectorAll('.hub')) {
+    const go = () => document.getElementById(h.dataset.go)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    h.addEventListener('click', go);
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  }
+
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const T = { apm: new Date(2027, 2, 8), oc: new Date(2027, 2, 1), ie: new Date(2027, 4, 3), coast: new Date(2027, 4, 1) };
+  const end = new Date(2027, 5, 1);
+  const span = Math.max(1, Math.round((end - today) / 864e5));
+  const days = d => Math.round((d - today) / 864e5);
+  for (const [k, d] of Object.entries(T)) {
+    const n = days(d);
+    for (const el of document.querySelectorAll(`[data-d="${k}"]`)) el.textContent = n > 0 ? n : 'Now';
+    const bar = document.querySelector(`[data-b="${k}"]`);
+    if (bar) requestAnimationFrame(() => { bar.style.width = Math.min(100, Math.max(2, n / span * 100)) + '%'; });
+  }
+  const axis = document.querySelector('.axis');
+  if (axis) {
+    const marks = [['Today', today], ['Mar 1', new Date(2027, 2, 1)], ['Apr 1', new Date(2027, 3, 1)], ['May 1', new Date(2027, 4, 1)], ['Jun 1', end]];
+    axis.style.position = 'relative'; axis.style.height = '18px';
+    axis.innerHTML = marks.map(([t, d]) => { const p = Math.min(100, Math.max(0, days(d) / span * 100)); const tx = p < 5 ? '0' : p > 95 ? '-100%' : '-50%'; return `<span style="position:absolute;left:${p}%;transform:translateX(${tx})">${t}</span>`; }).join('');
+  }
+}
+</script>
+</body>
+</html>
